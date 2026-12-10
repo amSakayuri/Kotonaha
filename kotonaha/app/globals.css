@@ -1,26 +1,164 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Kotonaha design tokens — see docs/ui/foundations.md. Font faces are loaded in app/fonts.ts. */
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/JetBrainsMono-Medium.woff2") format("woff2");
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  color-scheme: light;
+  --paper: #f7f4ee;
+  --paper-raised: #fbf9f5;
+  --paper-sunken: #efebe3;
+  --ink: #2b2925;
+  --ink-secondary: #5e5a52;
+  --ink-tertiary: #8f897e;
+  --rule: #ddd7cc;
+  --accent: #9b4a3c;
+  --accent-soft: #9b4a3c1a;
+  --paper-grain-opacity: 0.035;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-breath: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+:root[data-theme="sumi"] {
+  color-scheme: dark;
+  --paper: #1c1b19;
+  --paper-raised: #24231f;
+  --paper-sunken: #161513;
+  --ink: #e6e1d6;
+  --ink-secondary: #b3ada1;
+  --ink-tertiary: #7e786d;
+  --rule: #35332e;
+  --accent: #d08770;
+  --accent-soft: #d087701f;
+  --paper-grain-opacity: 0.05;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="kami"]) {
+    color-scheme: dark;
+    --paper: #1c1b19;
+    --paper-raised: #24231f;
+    --paper-sunken: #161513;
+    --ink: #e6e1d6;
+    --ink-secondary: #b3ada1;
+    --ink-tertiary: #7e786d;
+    --rule: #35332e;
+    --accent: #d08770;
+    --accent-soft: #d087701f;
+    --paper-grain-opacity: 0.05;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunken: var(--paper-sunken);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-tertiary: var(--ink-tertiary);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-ui: "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-short: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* UI text below 14px: CJK glyphs from hinted Noto Sans CJK (MiSans is unhinted), Latin stays MiSans. */
+  --font-ui-sm: "Noto Sans CJK SC UI", "MiSans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-prose: "LXGW WenKai", "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", serif;
+  --font-mono: "JetBrains Mono", "Noto Sans CJK SC UI", "Sarasa Mono SC", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Paper grain — static SVG noise, see docs/ui/personalization.md */
+.paper-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--paper-grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Breathing motion — docs/ui/motion.md */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes breath {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.rise-in {
+  animation: rise-in 700ms var(--ease-out) backwards;
+}
+
+.breath {
+  animation: breath 6s var(--ease-breath) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in {
+    animation: none;
+  }
+  .breath {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 120ms !important;
+    transition-property: opacity, color, background-color, border-color !important;
+  }
 }
