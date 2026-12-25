@@ -1,0 +1,67 @@
+name: kotonaha
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kotonaha
+      POSTGRES_DB: kotonaha
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "kotonaha", "-d", "kotonaha"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  api:
+    image: kotonaha-app:local
+    build:
+      context: .
+      args:
+        GISCUS_REPO: ${GISCUS_REPO:-}
+        GISCUS_CATEGORY: ${GISCUS_CATEGORY:-Announcements}
+    command: ["node", "dist/server/index.mjs"]
+    restart: unless-stopped
+    stop_grace_period: 45s
+    environment:
+      API_HOST: 0.0.0.0
+      API_TRUST_PROXY: ${API_TRUST_PROXY:-172.16.0.0/12,192.168.0.0/16,10.0.0.0/8}
+      DATABASE_URL: postgresql://kotonaha:${POSTGRES_PASSWORD}@db:5432/kotonaha
+      BETTER_AUTH_URL: ${PUBLIC_SITE_URL:?Missing PUBLIC_SITE_URL}
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Missing BETTER_AUTH_SECRET}
+      SUBSCRIPTION_SECRET: ${SUBSCRIPTION_SECRET:?Missing SUBSCRIPTION_SECRET}
+      BLOG_NAME: ${BLOG_NAME:-Kotonaha}
+      MEILISEARCH_URL: ${MEILISEARCH_URL:-}
+      MEILISEARCH_API_KEY: ${MEILISEARCH_API_KEY:-}
+      MEILISEARCH_INDEX: ${MEILISEARCH_INDEX:-kotonaha_articles}
+    ports:
+      - "127.0.0.1:3001:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/v1/home').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+
+  web:
+    image: kotonaha-app:local
+    command: ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 10s
+      timeout: 8s
+      retries: 10
+
+volumes:
+  database:

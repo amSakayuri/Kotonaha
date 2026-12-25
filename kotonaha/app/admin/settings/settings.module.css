@@ -1,0 +1,55 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 40px;
+  margin-block: 32px;
+}
+.grid label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  color: var(--ink-secondary);
+  font-size: 14px;
+}
+.grid input,
+.grid select {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.grid small,
+.hint {
+  font: 13px/1.7 var(--font-ui-sm);
+  color: var(--ink-secondary);
+}
+.full {
+  grid-column: 1/-1;
+}
+.intro {
+  --editor-height: clamp(12rem, 27dvh, 20rem);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+.actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-left: auto;
+}
+@media (max-width: 639px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    margin-block: 24px;
+  }
+  .actions > div {
+    gap: 10px;
+  }
+}

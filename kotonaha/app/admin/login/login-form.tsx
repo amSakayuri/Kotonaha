@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
 
 const AUTH_API = "/api/v1/admin/auth";
@@ -28,7 +34,12 @@ type FieldErrors = { username?: string; password?: string };
 /** Only allow same-site relative paths as post-login destinations. */
 function readNextPath() {
   const next = new URLSearchParams(window.location.search).get("next");
-  if (next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")) {
+  if (
+    next &&
+    next.startsWith("/") &&
+    !next.startsWith("//") &&
+    !next.startsWith("/\\")
+  ) {
     return next;
   }
   return "/admin";
@@ -41,7 +52,8 @@ function validate(username: string, password: string): FieldErrors {
     errors.username = "用户名为 3–30 位字母、数字、下划线或点。";
   }
   if (!password) errors.password = "请输入密码。";
-  else if ([...password].length > 128) errors.password = "密码不能超过 128 个字符。";
+  else if ([...password].length > 128)
+    errors.password = "密码不能超过 128 个字符。";
   return errors;
 }
 
@@ -59,7 +71,10 @@ export function LoginForm() {
   // Already signed in → skip the form.
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${AUTH_API}/session`, { credentials: "same-origin", signal: controller.signal })
+    fetch(`${AUTH_API}/session`, {
+      credentials: "same-origin",
+      signal: controller.signal,
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { authenticated?: boolean } | null) => {
         if (data?.authenticated) router.replace(readNextPath());
@@ -99,11 +114,15 @@ export function LoginForm() {
         return;
       }
 
-      const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
+      const body = (await res.json().catch(() => null)) as {
+        error?: { code?: string };
+      } | null;
       const code = (body?.error?.code ?? "INTERNAL_ERROR") as ErrorCode;
       if (code === "RATE_LIMITED") {
         const seconds = Number(res.headers.get("Retry-After"));
-        setRetryAfter(Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : 60);
+        setRetryAfter(
+          Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : 60,
+        );
       }
       if (code === "INVALID_CREDENTIALS") setPassword("");
       setFormError(MESSAGES[code] ?? MESSAGES.INTERNAL_ERROR);
@@ -118,7 +137,11 @@ export function LoginForm() {
   const errorId = `${formId}-error`;
 
   return (
-    <form noValidate onSubmit={handleSubmit} aria-describedby={formError ? errorId : undefined}>
+    <form
+      noValidate
+      onSubmit={handleSubmit}
+      aria-describedby={formError ? errorId : undefined}
+    >
       <Field
         id={`${formId}-username`}
         label="用户名"
@@ -137,7 +160,9 @@ export function LoginForm() {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           aria-invalid={fieldErrors.username ? true : undefined}
-          aria-describedby={fieldErrors.username ? `${formId}-username-error` : undefined}
+          aria-describedby={
+            fieldErrors.username ? `${formId}-username-error` : undefined
+          }
           className={inputClass(Boolean(fieldErrors.username))}
           autoFocus
         />
@@ -167,7 +192,9 @@ export function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           aria-invalid={fieldErrors.password ? true : undefined}
-          aria-describedby={fieldErrors.password ? `${formId}-password-error` : undefined}
+          aria-describedby={
+            fieldErrors.password ? `${formId}-password-error` : undefined
+          }
           className={inputClass(Boolean(fieldErrors.password))}
         />
       </Field>
@@ -179,7 +206,9 @@ export function LoginForm() {
         className="min-h-[1.5em] text-[14px] leading-[1.5] text-accent"
       >
         {formError}
-        {locked && <span className="ml-2 font-mono text-[12px]">{retryAfter}s</span>}
+        {locked && (
+          <span className="ml-2 font-mono text-[12px]">{retryAfter}s</span>
+        )}
       </p>
 
       <button
@@ -208,7 +237,9 @@ function inputClass(invalid: boolean) {
     "block w-full bg-transparent py-2 text-[17px] leading-[1.6] text-ink outline-none",
     "border-b transition-colors duration-[240ms]",
     "placeholder:text-ink-tertiary focus-visible:outline-none",
-    invalid ? "border-accent" : "border-rule hover:border-ink-tertiary focus:border-ink",
+    invalid
+      ? "border-accent"
+      : "border-rule hover:border-ink-tertiary focus:border-ink",
   ].join(" ");
 }
 
@@ -231,13 +262,18 @@ function Field({
     <div className="mb-8">
       <div className="mb-1 flex items-baseline justify-between">
         <label htmlFor={id} className="text-[14px] text-ink-secondary">
-          <span className="mr-3 font-mono text-[12px] tracking-[0.04em] text-ink-tertiary">{index}</span>
+          <span className="mr-3 font-mono text-[12px] tracking-[0.04em] text-ink-tertiary">
+            {index}
+          </span>
           {label}
         </label>
         {action}
       </div>
       {children}
-      <p id={`${id}-error`} className="mt-2 min-h-[1.25em] text-[14px] leading-[1.5] text-accent">
+      <p
+        id={`${id}-error`}
+        className="mt-2 min-h-[1.25em] text-[14px] leading-[1.5] text-accent"
+      >
         {error}
       </p>
     </div>

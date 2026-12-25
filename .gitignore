@@ -37,6 +37,7 @@ test-results/
 /out/
 /kotonaha/.next/
 /kotonaha/out/
+/kotonaha/backups/
 
 # production
 build/
@@ -47,6 +48,7 @@ dist/
 *.pem
 /.idea/
 AGENTS.md
+/docs/
 
 # debug
 npm-debug.log*

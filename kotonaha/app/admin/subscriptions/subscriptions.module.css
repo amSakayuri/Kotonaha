@@ -1,0 +1,24 @@
+.list {
+  border-top: 1px solid var(--rule);
+}
+table.list th:nth-child(3) {
+  width: 12%;
+}
+table.list th:nth-child(4) {
+  width: 162px;
+}
+table.list th:last-child {
+  width: 98px;
+}
+table.list td {
+  padding-block: 10px;
+}
+@media (max-width: 767px) {
+  table.list td {
+    padding-block: 0;
+  }
+  table.list td:first-child {
+    font-size: 16px;
+    font-weight: 500;
+  }
+}

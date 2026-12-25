@@ -1,0 +1,17 @@
+.git
+.idea
+.next
+node_modules
+build
+dist
+out
+cache
+backups
+*.tsbuildinfo
+*.dump
+**/*.pem
+**/*.key
+**/.env*
+**/tests/
+**/*.test.*
+**/*.spec.*

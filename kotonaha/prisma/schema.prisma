@@ -1,0 +1,282 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../build/generated/prisma"
+  moduleFormat           = "esm"
+  generatedFileExtension = "mts"
+  importFileExtension    = "mjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  username      String    @unique
+  disabled      Boolean   @default(false)
+  authVersion   Int       @default(0)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+  sessions      Session[]
+  logins        AdminLogin[]
+  accounts      Account[]
+}
+
+model AdminLogin {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  success   Boolean
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, createdAt, id])
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@unique([userId, providerId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+}
+
+model AdminSetup {
+  id          Int      @id
+  completedAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+enum ArticleType {
+  short
+  discussion
+  novel
+  essay
+}
+
+enum ArticleLanguage {
+  zh
+  en
+}
+
+enum SubscriptionCategory {
+  technical
+  literary
+}
+
+model Novel {
+  id          String    @id @default(uuid()) @db.Uuid
+  titleZh     String
+  titleEn     String?
+  description String?
+  chapters    Article[]
+}
+
+model ImageAsset {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  mimeType  String
+  size      Int
+  content   Bytes
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt, id])
+}
+
+model Project {
+  id            String   @id @default(uuid()) @db.Uuid
+  nameZh        String?
+  nameEn        String?
+  logoUrl       String
+  description   String
+  descriptionEn String?
+  coverImageUrl String
+  projectUrl    String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt, id])
+}
+
+model Article {
+  id               String                  @id @default(uuid()) @db.Uuid
+  type             ArticleType
+  date             DateTime                @db.Timestamptz(3)
+  tags             String[]
+  novelId          String?                 @db.Uuid
+  volume           Int?
+  chapter          Int?
+  firstPublishedAt DateTime?               @db.Timestamptz(3)
+  deletedAt        DateTime?               @db.Timestamptz(3)
+  versions         ArticleVersion[]
+  viewCount        BigInt                  @default(0)
+  novel            Novel?                  @relation(fields: [novelId], references: [id], onDelete: Restrict)
+  translations     ArticleTranslation[]
+  deliveries       ArticleDelivery[]
+  readerPresence   ArticleReaderPresence[]
+
+  @@unique([novelId, volume, chapter])
+  @@index([deletedAt, id])
+  @@index([date, id])
+  @@index([type, date, id])
+  @@index([firstPublishedAt])
+  @@index([tags], type: Gin)
+}
+
+model ArticleVersion {
+  id        String   @id @default(uuid()) @db.Uuid
+  articleId String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  snapshot  Json
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([articleId, createdAt, id])
+}
+
+model ArticleTranslation {
+  scheduledAt DateTime? @db.Timestamptz(3)
+
+  @@index([scheduledAt])
+  articleId   String          @db.Uuid
+  language    ArticleLanguage
+  title       String?
+  markdown    String
+  publishedAt DateTime?       @db.Timestamptz(3)
+  article     Article         @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, language])
+}
+
+model EmailSubscription {
+  id                 String               @id @default(uuid()) @db.Uuid
+  linkId             String               @unique @default(uuid()) @db.Uuid
+  email              String
+  category           SubscriptionCategory
+  confirmedAt        DateTime?            @db.Timestamptz(3)
+  confirmationSentAt DateTime?            @db.Timestamptz(3)
+  deliveries         ArticleDelivery[]
+
+  @@unique([email, category])
+  @@index([category, confirmedAt])
+}
+
+model ArticleDelivery {
+  email         String
+  category      SubscriptionCategory
+  lastError     String?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  articleId     String            @db.Uuid
+  subscriberId  String            @db.Uuid
+  language      ArticleLanguage
+  attempts      Int               @default(0)
+  nextAttemptAt DateTime          @default(now()) @db.Timestamptz(3)
+  sentAt        DateTime?         @db.Timestamptz(3)
+  article       Article           @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  subscriber    EmailSubscription @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, subscriberId])
+  @@index([subscriberId])
+  @@index([sentAt, nextAttemptAt])
+  @@index([createdAt, articleId, subscriberId])
+}
+
+model SmtpSettings {
+  id                Int     @id
+  host              String
+  port              Int
+  secure            Boolean
+  username          String
+  encryptedPassword String
+  fromAddress       String
+}
+
+model SiteSettings {
+  id                   Int       @id
+  blogName             String?
+  ownerName            String?
+  avatarUrl            String?
+  introductionMarkdown String?
+  introUpdatedAt       DateTime? @db.Timestamptz(3)
+  aboutMarkdown        String?
+}
+
+model SiteTraffic {
+  id            Int    @id
+  totalVisits   BigInt @default(0)
+  totalVisitors BigInt @default(0)
+}
+
+model SiteVisitor {
+  visitorId String @id @db.Uuid
+}
+
+model OnlineSample {
+  time   DateTime @id @db.Timestamptz(3)
+  online Int
+}
+
+model SiteVisitorPresence {
+  visitorId  String   @id @db.Uuid
+  lastSeenAt DateTime @db.Timestamptz(3)
+
+  @@index([lastSeenAt])
+}
+
+model ArticleReaderPresence {
+  articleId  String   @db.Uuid
+  visitorId  String   @db.Uuid
+  lastSeenAt DateTime @db.Timestamptz(3)
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, visitorId])
+  @@index([lastSeenAt])
+}
+
+model ArticleSearchJob {
+  articleId String   @id @db.Uuid
+  revision  BigInt   @default(1)
+  queuedAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([queuedAt, articleId])
+}

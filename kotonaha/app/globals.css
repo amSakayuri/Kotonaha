@@ -24,7 +24,7 @@
   --paper-sunken: #efebe3;
   --ink: #2b2925;
   --ink-secondary: #5e5a52;
-  --ink-tertiary: #8f897e;
+  --ink-tertiary: #766f65;
   --rule: #ddd7cc;
   --accent: #9b4a3c;
   --accent-soft: #9b4a3c1a;
@@ -41,7 +41,7 @@
   --paper-sunken: #161513;
   --ink: #e6e1d6;
   --ink-secondary: #b3ada1;
-  --ink-tertiary: #7e786d;
+  --ink-tertiary: #948d80;
   --rule: #35332e;
   --accent: #d08770;
   --accent-soft: #d087701f;
@@ -56,7 +56,7 @@
     --paper-sunken: #161513;
     --ink: #e6e1d6;
     --ink-secondary: #b3ada1;
-    --ink-tertiary: #7e786d;
+    --ink-tertiary: #948d80;
     --rule: #35332e;
     --accent: #d08770;
     --accent-soft: #d087701f;
@@ -75,12 +75,20 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
 
-  --font-ui: "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
-  --font-short: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-ui:
+    "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui,
+    sans-serif;
+  --font-short:
+    "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   /* UI text below 14px: CJK glyphs from hinted Noto Sans CJK (MiSans is unhinted), Latin stays MiSans. */
-  --font-ui-sm: "Noto Sans CJK SC UI", "MiSans", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  --font-prose: "LXGW WenKai", "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", serif;
-  --font-mono: "JetBrains Mono", "Noto Sans CJK SC UI", "Sarasa Mono SC", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font-ui-sm:
+    "Noto Sans CJK SC UI", "MiSans", "PingFang SC", "Microsoft YaHei",
+    system-ui, sans-serif;
+  --font-prose:
+    "LXGW WenKai", "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", serif;
+  --font-mono:
+    "JetBrains Mono", "Noto Sans CJK SC UI", "Sarasa Mono SC", ui-monospace,
+    "Cascadia Mono", Consolas, monospace;
 }
 
 @layer base {
@@ -122,7 +130,7 @@
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -140,8 +148,36 @@
   }
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-in {
+  animation: fade-in 400ms var(--ease-out) backwards;
+}
+
+.pop-in {
+  animation: pop-in 240ms var(--ease-out) backwards;
+}
+
 .rise-in {
-  animation: rise-in 700ms var(--ease-out) backwards;
+  animation: rise-in 400ms var(--ease-out) backwards;
 }
 
 .breath {
@@ -149,16 +185,174 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise-in {
-    animation: none;
-  }
-  .breath {
-    animation: none;
-  }
   *,
   *::before,
   *::after {
-    transition-duration: 120ms !important;
-    transition-property: opacity, color, background-color, border-color !important;
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Theme-dependent visibility before hydration (effective theme unknown on the server). */
+:root[data-theme="sumi"] .dark-hidden,
+:root[data-theme="kami"] .light-hidden,
+:root:not([data-theme]) .light-hidden {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .dark-hidden {
+    display: none;
+  }
+  :root:not([data-theme]) .light-hidden {
+    display: inline;
+  }
+}
+
+/* Long-form prose (LXGW WenKai) — docs/ui/pages.md */
+@layer components {
+  .prose {
+    font-family: var(--font-prose);
+    font-size: 18px;
+    line-height: 1.9;
+    color: var(--ink);
+  }
+  /* Shorts: Noto Sans CJK, lighter rhythm */
+  .prose.prose-technical {
+    font-family: var(--font-short);
+    font-size: 17px;
+  }
+  .prose.prose-novel {
+    font-size: 19px;
+  }
+  .prose.prose-short {
+    font-family: var(--font-short);
+    font-size: 16px;
+    line-height: 1.8;
+  }
+  .prose > * + * {
+    margin-top: 1em;
+  }
+  .prose h1,
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+  }
+  .prose h1 {
+    font-size: 36px;
+  }
+  .prose h2 {
+    font-size: 28px;
+    margin-top: 2em;
+  }
+  .prose h3 {
+    font-size: 22px;
+    margin-top: 1.6em;
+  }
+  .prose h4 {
+    font-size: 18px;
+    margin-top: 1.4em;
+  }
+  .prose > :first-child {
+    margin-top: 0;
+  }
+  .prose a {
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition:
+      color 120ms,
+      text-decoration-color 240ms;
+  }
+  .prose a:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+  .prose strong {
+    font-weight: 700;
+  }
+  .prose blockquote {
+    border-left: 1px solid var(--accent);
+    padding-left: 1.25em;
+    color: var(--ink-secondary);
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.5em;
+  }
+  .prose ul {
+    list-style: disc;
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  .prose li + li {
+    margin-top: 0.35em;
+  }
+  .prose li::marker {
+    color: var(--ink-tertiary);
+  }
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--paper-sunken);
+    border-radius: 2px;
+    padding: 0.1em 0.35em;
+  }
+  .prose pre {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.7;
+    background: var(--paper-sunken);
+    border-radius: 2px;
+    padding: 1em 1.25em;
+    overflow-x: auto;
+  }
+  .prose pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+  }
+  .prose hr {
+    border: 0;
+    height: 1.5em;
+    overflow: visible;
+    text-align: center;
+    color: var(--ink-tertiary);
+    margin: 2.5em 0;
+  }
+  .prose hr::after {
+    content: "· · ·";
+    display: block;
+    line-height: 1.5em;
+    letter-spacing: 0.5em;
+  }
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+  }
+  .prose th {
+    font-family: var(--font-ui);
+    font-weight: 500;
+    text-align: left;
+  }
+  .prose th,
+  .prose td {
+    border-bottom: 1px solid var(--rule);
+    padding: 0.5em 0.75em 0.5em 0;
+  }
+  .prose img {
+    height: auto;
+    margin-inline: auto;
+    max-width: 100%;
+    border-radius: 2px;
+  }
+  .prose del {
+    color: var(--ink-tertiary);
   }
 }

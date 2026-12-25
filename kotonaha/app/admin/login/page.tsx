@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getHomeInfo } from "@/lib/api/public";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -6,16 +7,24 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AdminLoginPage() {
+export default async function AdminLoginPage() {
+  const { blogName } = await getHomeInfo();
   return (
     <div className="relative z-10 flex min-h-dvh flex-col px-6 sm:px-12">
-      <header className="flex items-baseline justify-between pt-8 sm:pt-12">
-        <span className="text-[14px] font-semibold tracking-[0.24em] text-ink">KOTONAHA</span>
-        <span className="font-mono text-[12px] tracking-[0.08em] text-ink-tertiary">EDITORIAL DESK</span>
+      <header className="flex flex-wrap items-baseline justify-between gap-3 pt-8 sm:pt-12">
+        <span className="text-[14px] font-semibold tracking-[0.24em] text-ink wrap-anywhere">
+          {blogName}
+        </span>
+        <span className="font-mono text-[12px] tracking-[0.08em] text-ink-tertiary">
+          EDITORIAL DESK
+        </span>
       </header>
 
       <main className="flex flex-1 items-center justify-center py-24">
-        <section className="rise-in w-full max-w-[22rem]" aria-labelledby="login-title">
+        <section
+          className="rise-in w-full max-w-[22rem]"
+          aria-labelledby="login-title"
+        >
           <p className="font-mono text-[12px] tracking-[0.1em] text-ink-tertiary">
             <span className="text-accent">00</span>
             <span className="mx-2 text-rule">/</span>
@@ -38,7 +47,7 @@ export default function AdminLoginPage() {
       </main>
 
       <footer className="flex items-baseline justify-between border-t border-rule py-6 font-mono text-[12px] tracking-[0.04em] text-ink-tertiary">
-        <span>© {"2026"} Kotonaha</span>
+        <span className="wrap-anywhere">© 2026 {blogName}</span>
         <span>余白に。</span>
       </footer>
     </div>
