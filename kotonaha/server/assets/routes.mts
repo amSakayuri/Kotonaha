@@ -28,6 +28,7 @@ async function usages(tx: Prisma.TransactionClient, config: ServerConfig, ids: s
     WITH sources(value) AS (
       SELECT "markdown" FROM "ArticleTranslation"
       UNION ALL SELECT "snapshot"::text FROM "ArticleVersion"
+      UNION ALL SELECT "avatar" FROM "FriendLink"
       UNION ALL SELECT "logoUrl" FROM "Project"
       UNION ALL SELECT "coverImageUrl" FROM "Project"
       UNION ALL SELECT COALESCE("avatarUrl", ${config.ownerAvatarUrl ?? ""}) FROM "SiteSettings"
@@ -118,7 +119,7 @@ export async function registerAdminAssets(app: FastifyInstance, database: Databa
   }, async ({ params }, reply) => {
     await database.$transaction(async tx => {
       // Wait for concurrent edits before the final reference check.
-      await tx.$executeRaw`LOCK TABLE "ArticleVersion", "ArticleTranslation", "Project", "SiteSettings" IN SHARE MODE`;
+      await tx.$executeRaw`LOCK TABLE "ArticleVersion", "ArticleTranslation", "Project", "FriendLink", "SiteSettings" IN SHARE MODE`;
       const key = params.id.toLowerCase();
       if ((await usages(tx, config, [key])).has(key)) {
         throw new AuthHttpError(409, "CONFLICT", "Image is still in use.");

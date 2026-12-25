@@ -19,6 +19,7 @@ import { registerLandingRoutes } from "./landing/routes.mjs";
 import { registerAdminSiteRoutes } from "./landing/settings.mjs";
 import { registerSearchRoutes } from "./search/routes.mjs";
 import { registerAdminAssets, registerPublicAssets } from "./assets/routes.mjs";
+import { registerAdminFriendRoutes, registerPublicFriendRoutes } from "./friends/routes.mjs";
 import { registerAdminProjectRoutes, registerPublicProjectRoutes } from "./projects/routes.mjs";
 
 export async function buildServer(config: ServerConfig, database: Database = createDatabase(config.databaseUrl)) {
@@ -115,6 +116,7 @@ export async function buildServer(config: ServerConfig, database: Database = cre
     registerPublicArticleRoutes(scope, database);
     registerPublicAssets(scope, database);
     registerArchiveRoute(scope, database);
+    registerPublicFriendRoutes(scope, database);
     registerPublicProjectRoutes(scope, database);
     registerLandingRoutes(scope, config, database);
     registerSearchRoutes(scope, config, database);
@@ -147,6 +149,7 @@ export async function buildServer(config: ServerConfig, database: Database = cre
     scope.register(async (assets) => registerAdminAssets(assets, database, config));
     registerAdminSiteRoutes(scope, config, database);
     registerAdminTrafficRoutes(scope, database);
+    registerAdminFriendRoutes(scope, database);
     registerAdminProjectRoutes(scope, database);
     registerAdminSubscriptionRoutes(scope, config, database);
   }, { prefix: "/api/v1/admin" });

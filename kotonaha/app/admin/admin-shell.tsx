@@ -18,6 +18,7 @@ export function AdminShell({
     | "overview"
     | "posts"
     | "projects"
+    | "friends"
     | "assets"
     | "subscriptions"
     | "deliveries"
@@ -72,6 +73,7 @@ export function AdminShell({
                 ["deliveries", "/admin/deliveries", "06", "邮件投递"],
                 ["settings", "/admin/settings", "07", "设置"],
                 ["account", "/admin/account", "08", "账户"],
+                ["friends", "/admin/friends", "09", "友链"],
               ] as const
             ).map(([name, href, number, label]) => (
               <Link

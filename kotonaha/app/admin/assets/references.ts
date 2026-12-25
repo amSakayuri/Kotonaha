@@ -3,6 +3,7 @@ import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import { request } from "../api";
 import { readAll, articleLabel, type Entry, type Article } from "../posts/api";
+import { readFriends } from "../friends/api";
 import { readProjects, validUrl } from "../projects/api";
 import type { Reference } from "./api";
 
@@ -49,10 +50,12 @@ export async function references(
   function scan(text: string, source: string) {
     for (const url of imageUrls(text)) add(url, source);
   }
-  const [site, projects] = await Promise.all([
+  const [site, projects, friends] = await Promise.all([
     request<Site>("site/settings", { signal }),
     readProjects(signal),
+    readFriends(signal),
   ]);
+  for (const friend of friends) add(friend.avatar, friend.name + " · 友链头像");
   add(site.avatarUrl, "站点头像");
   scan(site.introductionMarkdown, "站点介绍");
   scan(site.aboutMarkdown, "关于页面");

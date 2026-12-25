@@ -110,7 +110,10 @@ case "$action" in
   logs) compose logs --tail 100 -f ;;
   check) docker info > /dev/null ;;
   *)
-    exec 9< "$config"
+    # update.sh 已在拉取代码前锁定配置，沿用同一文件描述符。
+    if [[ ! /dev/fd/9 -ef $config ]]; then
+      exec 9< "$config"
+    fi
     flock -n 9 || fail "已有部署或维护操作在执行。"
     case "$action" in
       deploy) deploy ;;

@@ -190,6 +190,20 @@ export async function getNovel(id: string) {
 
 /* ── Projects (docs/api/projects.md) ──────────────────────────────────── */
 
+export type FriendLink = {
+  id: string;
+  name: string;
+  url: string;
+  description: string;
+  avatar: string;
+};
+
+export function getFriends(page: number, limit: number) {
+  return getJson<NumberedPage<FriendLink>>(
+    `/api/v1/friends?page=${page}&limit=${limit}`,
+  );
+}
+
 export type Project = {
   id: string;
   /** Display name in the requested language (falls back to the other). */

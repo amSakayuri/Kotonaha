@@ -248,7 +248,7 @@ export function Library({ onPick }: { onPick?: (value: string) => void }) {
       ) : (
         <div className="mt-4 text-sm leading-6 text-ink-secondary">
           <p>
-            从站点设置和项目中提取图片，按地址合并。
+            从站点设置、项目和友链中提取图片，按地址合并。
             {scan ? "已选择扫描中英文文章及草稿。" : ""}
           </p>
           <label className="mt-2 flex items-center gap-2">

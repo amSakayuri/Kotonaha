@@ -7,6 +7,7 @@ export const NAV_ITEMS: { href: string; label: MessageKey }[] = [
   { href: "/tags", label: "nav.tags" },
   { href: "/projects", label: "nav.projects" },
   { href: "/about", label: "nav.about" },
+  { href: "/friends", label: "nav.friends" },
 ];
 
 export function isActive(pathname: string, href: string) {
